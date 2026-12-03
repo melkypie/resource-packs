@@ -18,7 +18,8 @@ A cathedral at night, lit through its windows: black stone, gold leaf and a rose
 - **Compass:** shows N, E, S and W.
 - **Friends, ignore and clan icons:** small figures standing in front of a pointed stained-glass window.
 - **Inventory:** fine gold corner marks around every item slot, so the grid is easy to read at a glance.
-- **Skill, settings and equipment icons:** pearl-toned and outlined in gold so they stay readable on black.
+- **Skill icons:** kept in their own colours, with a thin black outline.
+- **Settings and equipment icons:** pearl-toned and outlined in gold so they stay readable on black.
 - **Attack styles:** the selected style keeps its dark box and is marked with a gold lining.
 
 ## Notes
