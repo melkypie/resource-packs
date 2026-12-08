@@ -84,7 +84,7 @@ tasks.register('run', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'melky.resourcepacks.ResourcePacksPluginTest'
     args '--debug', '--developer-mode', '--profile=phub-dev'
-    jvmArgs '-Dorg.slf4j.simpleLogger.defaultLogLevel=debug', '-ea', '-XX:-OmitStackTraceInFastThrow'
+    jvmArgs '-Dorg.slf4j.simpleLogger.defaultLogLevel=debug', '-ea', '-XX:-OmitStackTraceInFastThrow', '--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED'
 }
 
 tasks.withType(Pmd) {
