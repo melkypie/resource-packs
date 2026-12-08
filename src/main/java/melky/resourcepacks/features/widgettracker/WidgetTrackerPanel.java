@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025, Ron Young <https://github.com/raiyni>
+ * Alex Bristow <https://github.com/abristow3>
  * All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -33,6 +34,9 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -53,6 +57,8 @@ import melky.resourcepacks.features.widgettracker.event.WidgetChanged;
 import melky.resourcepacks.features.widgettracker.event.WidgetSelected;
 import melky.resourcepacks.features.widgettracker.event.WidgetTracked;
 import melky.resourcepacks.features.widgettracker.event.WidgetUntracked;
+import melky.resourcepacks.features.overrides.WidgetPropertiesOverride;
+import melky.resourcepacks.features.overrides.model.WidgetOverride;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.eventbus.EventBus;
@@ -68,6 +74,8 @@ public class WidgetTrackerPanel extends PluginPanel
 {
 	private final WidgetSelector widgetSelector;
 	private final EventBus eventBus;
+	private final ScriptNames scriptNames;
+	private final WidgetPropertiesOverride widgetPropertiesOverride;
 
 
 	private JLabel selectedWidgetInfo;
@@ -80,13 +88,17 @@ public class WidgetTrackerPanel extends PluginPanel
 	@Inject
 	public WidgetTrackerPanel(
 		WidgetSelector widgetSelector,
-		EventBus eventBus
+		EventBus eventBus,
+		ScriptNames scriptNames,
+		WidgetPropertiesOverride widgetPropertiesOverride
 	)
 	{
 		super(false);
 
 		this.widgetSelector = widgetSelector;
 		this.eventBus = eventBus;
+		this.scriptNames = scriptNames;
+		this.widgetPropertiesOverride = widgetPropertiesOverride;
 
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -378,7 +390,30 @@ public class WidgetTrackerPanel extends PluginPanel
 		JLabel headerLabel = new JLabel(timestamp + " Script: " + event.getScriptId());
 		headerLabel.setForeground(Color.WHITE);
 
-		JTextArea changesText = new JTextArea(String.join("\n", event.getDiff()));
+		var lines = new ArrayList<>(event.getDiff());
+		var chain = event.getChain();
+		var covering = findOverrides(event.getNewState());
+		for (int i = 0; i < chain.size(); i++)
+		{
+			var scriptId = chain.get(i);
+			var line = scriptId + "  " + scriptNames.get(scriptId);
+			if (i == chain.size() - 1)
+			{
+				line += "  ← painted";
+			}
+
+			if (covering.stream().anyMatch(o -> o.getScript() == scriptId))
+			{
+				line += "  ✓ toml";
+			}
+
+			lines.add(line);
+		}
+
+		lines.add(tomlSummary(covering, chain));
+
+		JTextArea changesText = new JTextArea(String.join("\n", lines));
+
 		changesText.setEditable(false);
 		changesText.setWrapStyleWord(true);
 		changesText.setLineWrap(true);
@@ -452,5 +487,56 @@ public class WidgetTrackerPanel extends PluginPanel
 	public void onDeactivate()
 	{
 		widgetSelector.setEnabled(false);
+	}
+
+	private List<WidgetOverride> findOverrides(WidgetState state)
+	{
+		return widgetPropertiesOverride.getOverrides().values().stream()
+				.filter(o -> covers(o, state))
+				.collect(Collectors.toList());
+	}
+
+	private static boolean covers(WidgetOverride override, WidgetState state)
+	{
+		if (override.getInterfaceId() != WidgetUtil.componentToInterface(state.getId())
+				|| override.getChildId() != WidgetUtil.componentToId(state.getId()))
+		{
+			return false;
+		}
+
+		if (!override.getDynamicChildren().isEmpty())
+		{
+			return override.getDynamicChildren().contains(state.getIndex());
+		}
+
+		return override.isAllChildren() ? state.getIndex() != -1 : state.getIndex() == -1;
+	}
+
+	private String tomlSummary(List<WidgetOverride> covering, List<Integer> chain)
+	{
+		if (widgetPropertiesOverride.getOverrides().isEmpty())
+		{
+			return "toml: no pack active";
+		}
+
+		if (covering.isEmpty())
+		{
+			return "toml: not covered";
+		}
+
+		var inChain = covering.stream()
+				.filter(o -> chain.contains(o.getScript()))
+				.map(WidgetOverride::getName)
+				.distinct()
+				.collect(Collectors.joining(", "));
+		if (!inChain.isEmpty())
+		{
+			return "toml: " + inChain;
+		}
+
+		return "toml: " + covering.get(0).getName() + " uses " + covering.stream()
+				.map(o -> String.valueOf(o.getScript()))
+				.distinct()
+				.collect(Collectors.joining(", "));
 	}
 }

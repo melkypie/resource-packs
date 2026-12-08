@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025, Ron Young <https://github.com/raiyni>
+ * Alex Bristow <https://github.com/abristow3>
  * All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -37,6 +38,7 @@ public class WidgetChanged
 {
 	long timestamp;
 	int scriptId;
+	List<Integer> chain;
 	WidgetState oldState;
 	WidgetState newState;
 
