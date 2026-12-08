@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2025, Ron Young <https://github.com/raiyni>
- * Alex Bristow <https://github.com/abristow3>
+ * Copyright (c) 2026, Alex Bristow <https://github.com/abristow3>
  * All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -52,13 +52,14 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import lombok.extern.slf4j.Slf4j;
+import melky.resourcepacks.features.overrides.WidgetPropertiesOverride;
+import melky.resourcepacks.features.overrides.model.WidgetOverride;
+import melky.resourcepacks.features.packs.PacksService;
 import melky.resourcepacks.features.widgettracker.event.ScriptIgnored;
 import melky.resourcepacks.features.widgettracker.event.WidgetChanged;
 import melky.resourcepacks.features.widgettracker.event.WidgetSelected;
 import melky.resourcepacks.features.widgettracker.event.WidgetTracked;
 import melky.resourcepacks.features.widgettracker.event.WidgetUntracked;
-import melky.resourcepacks.features.overrides.WidgetPropertiesOverride;
-import melky.resourcepacks.features.overrides.model.WidgetOverride;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.eventbus.EventBus;
@@ -76,6 +77,7 @@ public class WidgetTrackerPanel extends PluginPanel
 	private final EventBus eventBus;
 	private final ScriptNames scriptNames;
 	private final WidgetPropertiesOverride widgetPropertiesOverride;
+    private final PacksService packsService;
 
 
 	private JLabel selectedWidgetInfo;
@@ -90,7 +92,8 @@ public class WidgetTrackerPanel extends PluginPanel
 		WidgetSelector widgetSelector,
 		EventBus eventBus,
 		ScriptNames scriptNames,
-		WidgetPropertiesOverride widgetPropertiesOverride
+		WidgetPropertiesOverride widgetPropertiesOverride,
+        PacksService packsService
 	)
 	{
 		super(false);
@@ -99,6 +102,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		this.eventBus = eventBus;
 		this.scriptNames = scriptNames;
 		this.widgetPropertiesOverride = widgetPropertiesOverride;
+        this.packsService = packsService;
 
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -427,6 +431,41 @@ public class WidgetTrackerPanel extends PluginPanel
 		return panel;
 	}
 
+    private List<WidgetOverride> findOverrides(WidgetState state)
+    {
+        return widgetPropertiesOverride.getOverrides().values().stream()
+                .filter(o -> o.matches(state.getId(), state.getIndex()))
+                .collect(Collectors.toList());
+    }
+
+    private String tomlSummary(List<WidgetOverride> covering, List<Integer> chain)
+    {
+        if (packsService.isPackPathEmpty())
+        {
+            return "toml: no pack active";
+        }
+
+        if (covering.isEmpty())
+        {
+            return "toml: not covered";
+        }
+
+        var inChain = covering.stream()
+                .filter(o -> chain.contains(o.getScript()))
+                .map(WidgetOverride::getName)
+                .distinct()
+                .collect(Collectors.joining(", "));
+        if (!inChain.isEmpty())
+        {
+            return "toml: " + inChain;
+        }
+
+        return "toml: " + covering.get(0).getName() + " uses " + covering.stream()
+                .map(o -> String.valueOf(o.getScript()))
+                .distinct()
+                .collect(Collectors.joining(", "));
+    }
+
 	@Subscribe
 	public void onWidgetTracked(WidgetTracked event)
 	{
@@ -487,56 +526,5 @@ public class WidgetTrackerPanel extends PluginPanel
 	public void onDeactivate()
 	{
 		widgetSelector.setEnabled(false);
-	}
-
-	private List<WidgetOverride> findOverrides(WidgetState state)
-	{
-		return widgetPropertiesOverride.getOverrides().values().stream()
-				.filter(o -> covers(o, state))
-				.collect(Collectors.toList());
-	}
-
-	private static boolean covers(WidgetOverride override, WidgetState state)
-	{
-		if (override.getInterfaceId() != WidgetUtil.componentToInterface(state.getId())
-				|| override.getChildId() != WidgetUtil.componentToId(state.getId()))
-		{
-			return false;
-		}
-
-		if (!override.getDynamicChildren().isEmpty())
-		{
-			return override.getDynamicChildren().contains(state.getIndex());
-		}
-
-		return override.isAllChildren() ? state.getIndex() != -1 : state.getIndex() == -1;
-	}
-
-	private String tomlSummary(List<WidgetOverride> covering, List<Integer> chain)
-	{
-		if (widgetPropertiesOverride.getOverrides().isEmpty())
-		{
-			return "toml: no pack active";
-		}
-
-		if (covering.isEmpty())
-		{
-			return "toml: not covered";
-		}
-
-		var inChain = covering.stream()
-				.filter(o -> chain.contains(o.getScript()))
-				.map(WidgetOverride::getName)
-				.distinct()
-				.collect(Collectors.joining(", "));
-		if (!inChain.isEmpty())
-		{
-			return "toml: " + inChain;
-		}
-
-		return "toml: " + covering.get(0).getName() + " uses " + covering.stream()
-				.map(o -> String.valueOf(o.getScript()))
-				.distinct()
-				.collect(Collectors.joining(", "));
 	}
 }
