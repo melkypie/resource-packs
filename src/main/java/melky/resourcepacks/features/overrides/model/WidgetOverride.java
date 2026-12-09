@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025, Ron Young <https://github.com/raiyni>
+ * Copyright (c) 2026, Alex Bristow <https://github.com/abristow3>
  * All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -33,6 +34,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.With;
 import net.runelite.api.Client;
+import net.runelite.api.widgets.WidgetUtil;
 
 @Data
 @With
@@ -69,6 +71,22 @@ public class WidgetOverride
 			childId > -1 &&
 			color > -1;
 	}
+
+    public boolean matches(int componentId, int index)
+    {
+        if (interfaceId != WidgetUtil.componentToInterface(componentId)
+                || childId != WidgetUtil.componentToId(componentId))
+        {
+            return false;
+        }
+
+        if (!dynamicChildren.isEmpty())
+        {
+            return dynamicChildren.contains(index);
+        }
+
+        return allChildren ? index != -1 : index == -1;
+    }
 
 	public boolean checkVarbit(final Client client)
 	{

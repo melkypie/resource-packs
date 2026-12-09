@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025, Ron Young <https://github.com/raiyni>
+ * Copyright (c) 2026, Alex Bristow <https://github.com/abristow3>
  * All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -29,6 +30,10 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.Getter;
@@ -41,6 +46,7 @@ import melky.resourcepacks.features.widgettracker.event.WidgetUntracked;
 import melky.resourcepacks.module.PluginLifecycleComponent;
 import net.runelite.api.Client;
 import net.runelite.api.events.ScriptPostFired;
+import net.runelite.api.events.ScriptPreFired;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 
@@ -75,6 +81,9 @@ public class WidgetTracker implements PluginLifecycleComponent
 		98
 	));
 
+	// used to track the script call chain data
+	private final Deque<Integer> scriptStack = new ArrayDeque<>();
+
 	@Override
 	public boolean isEnabled(ResourcePacksConfig config)
 	{
@@ -108,17 +117,38 @@ public class WidgetTracker implements PluginLifecycleComponent
 	@Subscribe
 	public void onScriptIgnored(ScriptIgnored event)
 	{
-		log.debug("Igoring script: {}", event.getScriptId());
+		log.debug("Ignoring script: {}", event.getScriptId());
 		blacklist.add(event.getScriptId());
+	}
+
+	@Subscribe
+	public void onScriptPreFired(ScriptPreFired event)
+	{
+		checkTrackedWidgets(event.getScriptId());
+		scriptStack.push(event.getScriptId());
 	}
 
 	@Subscribe
 	public void onScriptPostFired(ScriptPostFired event)
 	{
-		if (trackedWidgets.isEmpty() || blacklist.contains(event.getScriptId()))
+		checkTrackedWidgets(event.getScriptId());
+
+		if (!scriptStack.isEmpty() && scriptStack.peek() == event.getScriptId())
+		{
+			scriptStack.pop();
+		}
+	}
+
+	private void checkTrackedWidgets(int scriptId)
+	{
+		if (trackedWidgets.isEmpty() || blacklist.contains(scriptId))
 		{
 			return;
 		}
+
+		var painter = scriptStack.isEmpty() ? -1 : scriptStack.peek();
+		var chain = new ArrayList<>(scriptStack);
+		Collections.reverse(chain);
 
 		for (var r : trackedWidgets.rowKeySet())
 		{
@@ -145,7 +175,7 @@ public class WidgetTracker implements PluginLifecycleComponent
 				log.debug("{} changed for {}", widget, tracked);
 
 				var newState = new WidgetState(r, widget);
-				var change = new WidgetChanged(System.currentTimeMillis(), event.getScriptId(), tracked, newState);
+				var change = new WidgetChanged(System.currentTimeMillis(), painter, chain, tracked, newState);
 
 				eventBus.post(change);
 

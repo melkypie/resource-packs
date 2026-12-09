@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025, Ron Young <https://github.com/raiyni>
+ * Copyright (c) 2026, Alex Bristow <https://github.com/abristow3>
  * All rights reserved.
  *
  *  Redistribution and use in source and binary forms, with or without
@@ -30,6 +31,7 @@ import java.awt.image.BufferedImage;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
+import javax.inject.Provider;
 import lombok.extern.slf4j.Slf4j;
 import melky.resourcepacks.ResourcePacksConfig;
 import melky.resourcepacks.module.PluginLifecycleComponent;
@@ -58,6 +60,12 @@ public class WidgetTrackerModule implements PluginLifecycleComponent
 	@Named("developerMode")
 	private boolean developerMode;
 
+	@Inject
+	private ScriptNames scriptNames;
+
+	@Inject
+	private Provider<WidgetTrackerPanel> widgetTrackerPanelProvider;
+
 	private NavigationButton button;
 	private NavigationButton button2;
 	private WidgetTrackerPanel widgetTrackerPanel;
@@ -72,8 +80,10 @@ public class WidgetTrackerModule implements PluginLifecycleComponent
 	@Override
 	public void startUp()
 	{
+		scriptNames.load();
+
 		final BufferedImage icon2 = ImageUtil.loadImageResource(getClass(), "/help.png");
-		widgetTrackerPanel = injector.getInstance(WidgetTrackerPanel.class);
+		widgetTrackerPanel = widgetTrackerPanelProvider.get();
 		button = NavigationButton.builder()
 			.tooltip("Debug Panel")
 			.icon(icon2)
