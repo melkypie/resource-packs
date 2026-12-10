@@ -302,7 +302,11 @@ public class WidgetTrackerPanel extends PluginPanel
 		clearChangesButton.setForeground(Color.WHITE);
 		clearChangesButton.setFocusPainted(false);
 		clearChangesButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-		clearChangesButton.addActionListener(e -> changesContainer.removeAll());
+		clearChangesButton.addActionListener(e -> {
+            changesContainer.removeAll();
+            changesContainer.revalidate();
+            changesContainer.repaint();
+        });
 
 		JTextField ignoreScriptField = new JTextField();
 		ignoreScriptField.addKeyListener(new KeyAdapter()
