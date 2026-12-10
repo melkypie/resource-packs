@@ -547,7 +547,8 @@ public class WidgetTrackerPanel extends PluginPanel
 	// clear is temporary, auto tracker will pickup untracked widgets again after 5 client ticks
 	private void clearTrackedWidgets()
 	{
-		// get snapshot of currently tracked widgets, possible ConcurrentModificationException it seems
+		// get snapshot of currently tracked widgets
+		// stops possible ConcurrentModificationException while untrack events is removing entries
 		var trackedWidgets = new ArrayList<>(widgetTracker.getTrackedWidgets().values());
 
 		for (WidgetState trackedWidget : trackedWidgets)
