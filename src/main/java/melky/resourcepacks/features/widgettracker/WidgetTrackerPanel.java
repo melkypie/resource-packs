@@ -571,3 +571,12 @@ public class WidgetTrackerPanel extends PluginPanel
 		widgetSelector.setEnabled(false);
 	}
 }
+
+// TODOs
+	// define behviour for the "clear" button for wdget tracker, and the "x" button for a widget row
+		// when a user presses X, shoud it remove that entry and add it to the dismissedWidgets list?
+		// or should it be behaving how the current clear is, where it only untracks and will get picked back up next cycle?
+	// related to above item, should a clear button press, also clear the dmissedWidgets array if the above implementation
+		// of pressing "x" is adding it to dismissedWidgets list?
+	
+
