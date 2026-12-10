@@ -221,7 +221,7 @@ public class WidgetTracker implements PluginLifecycleComponent
 	private void trackIfUncovered(Widget w)
 	{
 		var color = w.getTextColor();
-		if (w.isHidden() || color == 0 || color == -1)
+		if (w.isHidden() || w.getOpacity() == 255 || color == 0 || color == -1)
 		{
 			return;
 		}
