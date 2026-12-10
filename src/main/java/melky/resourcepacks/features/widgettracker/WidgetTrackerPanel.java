@@ -78,6 +78,7 @@ public class WidgetTrackerPanel extends PluginPanel
 	private final ScriptNames scriptNames;
 	private final WidgetPropertiesOverride widgetPropertiesOverride;
     private final PacksService packsService;
+	private final WidgetTracker widgetTracker;
 
 
 	private JLabel selectedWidgetInfo;
@@ -93,7 +94,8 @@ public class WidgetTrackerPanel extends PluginPanel
 		EventBus eventBus,
 		ScriptNames scriptNames,
 		WidgetPropertiesOverride widgetPropertiesOverride,
-        PacksService packsService
+        PacksService packsService,
+		WidgetTracker widgetTracker
 	)
 	{
 		super(false);
@@ -103,6 +105,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		this.scriptNames = scriptNames;
 		this.widgetPropertiesOverride = widgetPropertiesOverride;
         this.packsService = packsService;
+		this.widgetTracker = widgetTracker;
 
 		setLayout(new BorderLayout());
 		setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -258,7 +261,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		clearTrackedWidgetsButton.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		clearTrackedWidgetsButton.setForeground(Color.WHITE);
 		clearTrackedWidgetsButton.setFocusPainted(false);
-		clearTrackedWidgetsButton.addActionListener(e -> clearPanel(trackedWidgetsPanel));
+		clearTrackedWidgetsButton.addActionListener(e -> clearTrackedWidgets());
 		
 		trackedHeaderPanel.add(trackedLabel, BorderLayout.WEST);
 		trackedHeaderPanel.add(clearTrackedWidgetsButton, BorderLayout.EAST);
@@ -516,16 +519,22 @@ public class WidgetTrackerPanel extends PluginPanel
 		stopButton.addActionListener(e ->
 		{
 			eventBus.post(new WidgetUntracked(trackedWidget));
-
-			trackedWidgetsPanel.remove(widgetPanel);
-			trackedWidgetsPanel.revalidate();
-			trackedWidgetsPanel.repaint();
+			removeFromPanel(trackedWidgetsPanel, widgetPanel);
 		});
 
 		widgetPanel.add(widgetLabel, BorderLayout.CENTER);
 		widgetPanel.add(stopButton, BorderLayout.EAST);
 
 		trackedWidgetsPanel.add(widgetPanel);
+		trackedWidgetsPanel.revalidate();
+		trackedWidgetsPanel.repaint();
+	}
+
+	private void removeFromPanel(JPanel panel, Component component)
+	{
+		panel.remove(component);
+		panel.revalidate();
+		panel.repaint();
 	}
 
 	private void clearPanel(JPanel panel)
@@ -533,6 +542,20 @@ public class WidgetTrackerPanel extends PluginPanel
 		panel.removeAll();
 		panel.revalidate();
 		panel.repaint();
+	}
+
+	// clear is temporary, auto tracker will pickup untracked widgets again after 5 client ticks
+	private void clearTrackedWidgets()
+	{
+		// get snapshot of currently tracked widgets, possible ConcurrentModificationException it seems
+		var trackedWidgets = new ArrayList<>(widgetTracker.getTrackedWidgets().values());
+
+		for (WidgetState trackedWidget : trackedWidgets)
+		{
+			eventBus.post(new WidgetUntracked(trackedWidget));
+		}
+
+		clearPanel(trackedWidgetsPanel);
 	}
 
 	@Override
