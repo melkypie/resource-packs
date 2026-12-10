@@ -77,7 +77,7 @@ public class WidgetTrackerPanel extends PluginPanel
 	private final EventBus eventBus;
 	private final ScriptNames scriptNames;
 	private final WidgetPropertiesOverride widgetPropertiesOverride;
-    private final PacksService packsService;
+	private final PacksService packsService;
 	private final WidgetTracker widgetTracker;
 
 
@@ -94,7 +94,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		EventBus eventBus,
 		ScriptNames scriptNames,
 		WidgetPropertiesOverride widgetPropertiesOverride,
-        PacksService packsService,
+		PacksService packsService,
 		WidgetTracker widgetTracker
 	)
 	{
@@ -104,7 +104,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		this.eventBus = eventBus;
 		this.scriptNames = scriptNames;
 		this.widgetPropertiesOverride = widgetPropertiesOverride;
-        this.packsService = packsService;
+		this.packsService = packsService;
 		this.widgetTracker = widgetTracker;
 
 		setLayout(new BorderLayout());
@@ -262,7 +262,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		clearTrackedWidgetsButton.setForeground(Color.WHITE);
 		clearTrackedWidgetsButton.setFocusPainted(false);
 		clearTrackedWidgetsButton.addActionListener(e -> clearTrackedWidgets());
-		
+
 		trackedHeaderPanel.add(trackedLabel, BorderLayout.WEST);
 		trackedHeaderPanel.add(clearTrackedWidgetsButton, BorderLayout.EAST);
 		trackedPanel.add(trackedHeaderPanel, BorderLayout.NORTH);
@@ -446,46 +446,49 @@ public class WidgetTrackerPanel extends PluginPanel
 		return panel;
 	}
 
-    private List<WidgetOverride> findOverrides(WidgetState state)
-    {
-        return widgetPropertiesOverride.getOverrides().values().stream()
-                .filter(o -> o.matches(state.getId(), state.getIndex()))
-                .collect(Collectors.toList());
-    }
+	private List<WidgetOverride> findOverrides(WidgetState state)
+	{
+		return widgetPropertiesOverride.getOverrides().values().stream()
+				.filter(o -> o.matches(state.getId(), state.getIndex()))
+				.collect(Collectors.toList());
+	}
 
-    private String tomlSummary(List<WidgetOverride> covering, List<Integer> chain)
-    {
-        if (packsService.isPackPathEmpty())
-        {
-            return "toml: no pack active";
-        }
+	private String tomlSummary(List<WidgetOverride> covering, List<Integer> chain)
+	{
+		if (packsService.isPackPathEmpty())
+		{
+			return "toml: no pack active";
+		}
 
-        if (covering.isEmpty())
-        {
-            return "toml: not covered";
-        }
+		if (covering.isEmpty())
+		{
+			return "toml: not covered";
+		}
 
-        var inChain = covering.stream()
-                .filter(o -> chain.contains(o.getScript()))
-                .map(WidgetOverride::getName)
-                .distinct()
-                .collect(Collectors.joining(", "));
-        if (!inChain.isEmpty())
-        {
-            return "toml: " + inChain;
-        }
+		var inChain = covering.stream()
+				.filter(o -> chain.contains(o.getScript()))
+				.map(WidgetOverride::getName)
+				.distinct()
+				.collect(Collectors.joining(", "));
+		if (!inChain.isEmpty())
+		{
+			return "toml: " + inChain;
+		}
 
-        return "toml: " + covering.get(0).getName() + " uses " + covering.stream()
-                .map(o -> String.valueOf(o.getScript()))
-                .distinct()
-                .collect(Collectors.joining(", "));
-    }
+		return "toml: " + covering.get(0).getName() + " uses " + covering.stream()
+				.map(o -> String.valueOf(o.getScript()))
+				.distinct()
+				.collect(Collectors.joining(", "));
+	}
 
 	@Subscribe
 	public void onWidgetTracked(WidgetTracked event)
 	{
-		var trackedWidget = event.getWidget();
+		SwingUtilities.invokeLater(() -> addTrackedWidget(event.getWidget()));
+	}
 
+	private void addTrackedWidget(WidgetState trackedWidget)
+	{
 		for (Component comp : trackedWidgetsPanel.getComponents())
 		{
 			if (comp instanceof JPanel)
