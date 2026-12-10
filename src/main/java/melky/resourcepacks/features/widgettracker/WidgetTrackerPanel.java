@@ -257,14 +257,15 @@ public class WidgetTrackerPanel extends PluginPanel
 		JLabel trackedLabel = new JLabel("Tracked Widgets:");
 		trackedLabel.setForeground(Color.WHITE);
 
-		JButton clearTrackedWidgetsButton = new JButton("Clear");
-		clearTrackedWidgetsButton.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		clearTrackedWidgetsButton.setForeground(Color.WHITE);
-		clearTrackedWidgetsButton.setFocusPainted(false);
-		clearTrackedWidgetsButton.addActionListener(e -> clearTrackedWidgets());
+		JButton resetTrackedWidgetsButton = new JButton("Reset");
+		resetTrackedWidgetsButton.setToolTipText("Untrack all widgets and forget dismissed ones");
+		resetTrackedWidgetsButton.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		resetTrackedWidgetsButton.setForeground(Color.WHITE);
+		resetTrackedWidgetsButton.setFocusPainted(false);
+		resetTrackedWidgetsButton.addActionListener(e -> resetTrackedWidgets());
 
 		trackedHeaderPanel.add(trackedLabel, BorderLayout.WEST);
-		trackedHeaderPanel.add(clearTrackedWidgetsButton, BorderLayout.EAST);
+		trackedHeaderPanel.add(resetTrackedWidgetsButton, BorderLayout.EAST);
 		trackedPanel.add(trackedHeaderPanel, BorderLayout.NORTH);
 
 		trackedWidgetsPanel = new JPanel();
@@ -548,17 +549,9 @@ public class WidgetTrackerPanel extends PluginPanel
 	}
 
 	// clear is temporary, auto tracker will pickup untracked widgets again after 5 client ticks
-	private void clearTrackedWidgets()
+	private void resetTrackedWidgets()
 	{
-		// get snapshot of currently tracked widgets
-		// stops possible ConcurrentModificationException while untrack events is removing entries
-		var trackedWidgets = new ArrayList<>(widgetTracker.getTrackedWidgets().values());
-
-		for (WidgetState trackedWidget : trackedWidgets)
-		{
-			eventBus.post(new WidgetUntracked(trackedWidget));
-		}
-
+		widgetTracker.resetTracking();
 		clearPanel(trackedWidgetsPanel);
 	}
 
@@ -574,12 +567,3 @@ public class WidgetTrackerPanel extends PluginPanel
 		widgetSelector.setEnabled(false);
 	}
 }
-
-// TODOs
-	// define behviour for the "clear" button for wdget tracker, and the "x" button for a widget row
-		// when a user presses X, shoud it remove that entry and add it to the dismissedWidgets list?
-		// or should it be behaving how the current clear is, where it only untracks and will get picked back up next cycle?
-	// related to above item, should a clear button press, also clear the dmissedWidgets array if the above implementation
-		// of pressing "x" is adding it to dismissedWidgets list?
-	
-
