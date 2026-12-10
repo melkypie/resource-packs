@@ -126,12 +126,12 @@ public class WidgetTracker implements PluginLifecycleComponent
 		dismissedWidgets.put(w.getId(), w.getIndex(), true);
 	}
 
-    public void resetTracking()
-    {
-        log.debug("Resetting tracked and dismissed widgets");
-        trackedWidgets.clear();
-        dismissedWidgets.clear();
-    }
+	public void resetTracking()
+	{
+		log.debug("Resetting tracked and dismissed widgets");
+		trackedWidgets.clear();
+		dismissedWidgets.clear();
+	}
 
 	@Subscribe
 	public void onScriptIgnored(ScriptIgnored event)
