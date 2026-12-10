@@ -247,10 +247,22 @@ public class WidgetTrackerPanel extends PluginPanel
 		trackedPanel.setLayout(new BorderLayout());
 		trackedPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
+		JPanel trackedHeaderPanel = new JPanel(new BorderLayout());
+		trackedHeaderPanel.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		trackedHeaderPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 5, 0));
+
 		JLabel trackedLabel = new JLabel("Tracked Widgets:");
 		trackedLabel.setForeground(Color.WHITE);
-		trackedLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 5, 0));
-		trackedPanel.add(trackedLabel, BorderLayout.NORTH);
+
+		JButton clearTrackedWidgetsButton = new JButton("Clear");
+		clearTrackedWidgetsButton.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		clearTrackedWidgetsButton.setForeground(Color.WHITE);
+		clearTrackedWidgetsButton.setFocusPainted(false);
+		clearTrackedWidgetsButton.addActionListener(e -> clearPanel(trackedWidgetsPanel));
+		
+		trackedHeaderPanel.add(trackedLabel, BorderLayout.WEST);
+		trackedHeaderPanel.add(clearTrackedWidgetsButton, BorderLayout.EAST);
+		trackedPanel.add(trackedHeaderPanel, BorderLayout.NORTH);
 
 		trackedWidgetsPanel = new JPanel();
 		trackedWidgetsPanel.setLayout(new BoxLayout(trackedWidgetsPanel, BoxLayout.Y_AXIS));
@@ -302,11 +314,7 @@ public class WidgetTrackerPanel extends PluginPanel
 		clearChangesButton.setForeground(Color.WHITE);
 		clearChangesButton.setFocusPainted(false);
 		clearChangesButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-		clearChangesButton.addActionListener(e -> {
-            changesContainer.removeAll();
-            changesContainer.revalidate();
-            changesContainer.repaint();
-        });
+		clearChangesButton.addActionListener(e -> clearPanel(changesContainer));
 
 		JTextField ignoreScriptField = new JTextField();
 		ignoreScriptField.addKeyListener(new KeyAdapter()
@@ -518,6 +526,13 @@ public class WidgetTrackerPanel extends PluginPanel
 		widgetPanel.add(stopButton, BorderLayout.EAST);
 
 		trackedWidgetsPanel.add(widgetPanel);
+	}
+
+	private void clearPanel(JPanel panel)
+	{
+		panel.removeAll();
+		panel.revalidate();
+		panel.repaint();
 	}
 
 	@Override
