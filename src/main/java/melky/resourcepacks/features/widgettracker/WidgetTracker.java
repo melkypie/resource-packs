@@ -39,14 +39,18 @@ import javax.inject.Singleton;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import melky.resourcepacks.ResourcePacksConfig;
+import melky.resourcepacks.features.overrides.WidgetPropertiesOverride;
 import melky.resourcepacks.features.widgettracker.event.ScriptIgnored;
 import melky.resourcepacks.features.widgettracker.event.WidgetChanged;
 import melky.resourcepacks.features.widgettracker.event.WidgetTracked;
 import melky.resourcepacks.features.widgettracker.event.WidgetUntracked;
 import melky.resourcepacks.module.PluginLifecycleComponent;
 import net.runelite.api.Client;
+import net.runelite.api.events.PostClientTick;
 import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.ScriptPreFired;
+import net.runelite.api.widgets.Widget;
+import net.runelite.api.widgets.WidgetType;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 
@@ -62,6 +66,9 @@ public class WidgetTracker implements PluginLifecycleComponent
 
 	@Inject
 	private EventBus eventBus;
+
+	@Inject
+	private WidgetPropertiesOverride widgetPropertiesOverride;
 
 	@Getter
 	private final Table<Integer, Integer, WidgetState> trackedWidgets = HashBasedTable.create();
@@ -83,6 +90,10 @@ public class WidgetTracker implements PluginLifecycleComponent
 
 	// used to track the script call chain data
 	private final Deque<Integer> scriptStack = new ArrayDeque<>();
+
+	// for auto tracking widgets
+	private final Table<Integer, Integer, Boolean> dismissedWidgets = HashBasedTable.create();
+	private int ticksSince = 0;
 
 	@Override
 	public boolean isEnabled(ResourcePacksConfig config)
@@ -112,6 +123,14 @@ public class WidgetTracker implements PluginLifecycleComponent
 
 		var w = event.getWidget();
 		trackedWidgets.remove(w.getId(), w.getIndex());
+		dismissedWidgets.put(w.getId(), w.getIndex(), true);
+	}
+
+	public void resetTracking()
+	{
+		log.debug("Resetting tracked and dismissed widgets");
+		trackedWidgets.clear();
+		dismissedWidgets.clear();
 	}
 
 	@Subscribe
@@ -136,6 +155,28 @@ public class WidgetTracker implements PluginLifecycleComponent
 		if (!scriptStack.isEmpty() && scriptStack.peek() == event.getScriptId())
 		{
 			scriptStack.pop();
+		}
+	}
+
+	@Subscribe
+	public void onPostClientTick(PostClientTick event)
+	{
+		if (ticksSince++ < 5)
+		{
+			return;
+		}
+
+		ticksSince = 0;
+
+		if (widgetPropertiesOverride.getOverrides().isEmpty())
+		{
+			return;
+		}
+
+		var widgets = client.getWidgetRoots();
+		for (var w : widgets)
+		{
+			walkWidget(w);
 		}
 	}
 
@@ -182,6 +223,54 @@ public class WidgetTracker implements PluginLifecycleComponent
 				log.debug("Saving ({}, {}) = {}", r, i, newState);
 				trackedWidgets.put(r, i, newState);
 			}
+		}
+	}
+
+	private void trackIfUncovered(Widget w)
+	{
+		var color = w.getTextColor();
+		if (w.isHidden() || w.getOpacity() == 255 || color == 0 || color == -1)
+		{
+			return;
+		}
+
+		if (trackedWidgets.contains(w.getId(), w.getIndex()) || dismissedWidgets.contains(w.getId(), w.getIndex()))
+		{
+			return;
+		}
+
+		for (var o : widgetPropertiesOverride.getOverrides().values())
+		{
+			if (o.matches(w.getId(), w.getIndex()))
+			{
+				return;
+			}
+		}
+
+		eventBus.post(new WidgetTracked(new WidgetState(w.getId(), w)));
+	}
+
+	private void walkWidget(Widget parent)
+	{
+		if (parent.getType() == WidgetType.RECTANGLE || parent.getType() == WidgetType.LINE)
+		{
+			trackIfUncovered(parent);
+			return;
+		}
+
+		for (var w : parent.getStaticChildren())
+		{
+			walkWidget(w);
+		}
+
+		for (var w : parent.getNestedChildren())
+		{
+			walkWidget(w);
+		}
+
+		for (var w : parent.getDynamicChildren())
+		{
+			walkWidget(w);
 		}
 	}
 }
