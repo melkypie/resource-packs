@@ -72,21 +72,21 @@ public class WidgetOverride
 			color > -1;
 	}
 
-    public boolean matches(int componentId, int index)
-    {
-        if (interfaceId != WidgetUtil.componentToInterface(componentId)
-                || childId != WidgetUtil.componentToId(componentId))
-        {
-            return false;
-        }
+	public boolean matches(int componentId, int index)
+	{
+		if (interfaceId != WidgetUtil.componentToInterface(componentId)
+				|| childId != WidgetUtil.componentToId(componentId))
+		{
+			return false;
+		}
 
-        if (!dynamicChildren.isEmpty())
-        {
-            return dynamicChildren.contains(index);
-        }
+		if (!dynamicChildren.isEmpty())
+		{
+			return dynamicChildren.contains(index);
+		}
 
-        return allChildren ? index != -1 : index == -1;
-    }
+		return allChildren ? index != -1 : index == -1;
+	}
 
 	public boolean checkVarbit(final Client client)
 	{
