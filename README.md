@@ -13,6 +13,9 @@ A synthwave / outrun UI theme for RuneLite built around deep-purple panels, elec
 - **Custom welcome & login screens**: matching welcome-screen chrome and a striped sunset outrun login background.
 - **Semantic icons intact**: skill, spell, prayer, emote, and tab icons remain clear and recognizable.
 
+## Resizable mode
+![Resizable mode](https://raw.githubusercontent.com/synthalorian/resource-packs/screenshots/neon-outrun/game.png)
+
 ## Compatibility
 
 - Targets Resource Packs plugin **2.1.3**
