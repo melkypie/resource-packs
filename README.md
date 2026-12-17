@@ -16,6 +16,12 @@ A synthwave / outrun UI theme for RuneLite built around deep-purple panels, elec
 ## Resizable mode
 ![Resizable mode](https://raw.githubusercontent.com/synthalorian/resource-packs/screenshots/neon-outrun/game.png)
 
+## Fixed mode
+![Fixed mode](https://raw.githubusercontent.com/synthalorian/resource-packs/screenshots/neon-outrun/fixed.png)
+
+## Login screen
+![Login screen](https://raw.githubusercontent.com/synthalorian/resource-packs/screenshots/neon-outrun/login.png)
+
 ## Compatibility
 
 - Targets Resource Packs plugin **2.1.3**
