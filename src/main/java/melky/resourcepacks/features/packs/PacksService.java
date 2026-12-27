@@ -74,6 +74,8 @@ public class PacksService implements PluginLifecycleComponent
 				return config.resourcePack2Path();
 			case THIRD:
 				return config.resourcePack3Path();
+			case FOURTH:
+				return config.resourcePack4Path();
 			case HUB:
 				return getLocalPath(config.selectedHubPack()) + "";
 			case FIRST:
@@ -94,6 +96,8 @@ public class PacksService implements PluginLifecycleComponent
 				return Strings.isNullOrEmpty(config.selectedHubPack());
 			case THIRD:
 				return Strings.isNullOrEmpty(config.resourcePack3Path());
+			case FOURTH:
+				return Strings.isNullOrEmpty(config.resourcePack4Path());
 		}
 
 		return true;

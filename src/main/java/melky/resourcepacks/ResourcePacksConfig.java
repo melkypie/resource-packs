@@ -19,6 +19,7 @@ public interface ResourcePacksConfig extends Config
 		FIRST,
 		SECOND,
 		THIRD,
+		FOURTH,
 		HUB
 	}
 
@@ -91,6 +92,18 @@ public interface ResourcePacksConfig extends Config
 		section = resourcePackPaths
 	)
 	default String resourcePack3Path()
+	{
+		return "";
+	}
+
+	@ConfigItem(
+		keyName = "resourcePack4Path",
+		name = "Resource pack path 4",
+		description = "Path to the fourth resource pack which you want to use (without the ending /)",
+		position = 5,
+		section = resourcePackPaths
+	)
+	default String resourcePack4Path()
 	{
 		return "";
 	}
