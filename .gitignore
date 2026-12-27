@@ -11,6 +11,8 @@ nbproject/
 *.txt
 plans/
 .kilo/
+.kilocode/
+.opencode/
 tools/
 bin/
 .run
