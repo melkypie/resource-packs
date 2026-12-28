@@ -92,3 +92,5 @@ var pack = packBuilder()
 * TOML integers from tomlj are `Long` — cast via `((Long) value).intValue()` for color conversions.
 * Trust `gradlew compileTestJava` over IntelliJ's Lombok analysis.
 * **NEVER** edit resource packs config options inside of startUp functions
+    * Migration exception: A deprecated migration may update Resource Packs config options as the first operation in ResourcePacksPlugin.startUp(), before any lifecycle components or modules start. This exception applies only to migration.
+* New tests that are generated should go into a generated test package.
