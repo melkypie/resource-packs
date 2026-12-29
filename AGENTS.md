@@ -94,3 +94,4 @@ var pack = packBuilder()
 * **NEVER** edit resource packs config options inside of startUp functions
     * Migration exception: A deprecated migration may update Resource Packs config options as the first operation in ResourcePacksPlugin.startUp(), before any lifecycle components or modules start. This exception applies only to migration.
 * New tests that are generated should go into a generated test package.
+* Gson and okHttp should be injected. We can make builders off them if we need new features.
